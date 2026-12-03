@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   dual-build:
-    uses: vyracare/vyracare-infra-pipes-angular/.github/workflows/ci-angular.yml@ddd4359143343b9cf2123ddd85ab091e0e13cebe
+    uses: vyracare/vyracare-infra-pipes-angular/.github/workflows/ci-angular.yml@d297673171fbc1df63115d956268d811725558bd
     with:
       branch-name: experiment/native-federation-dashboard
       project: vyracare-app-dashboard-mfe
@@ -28,3 +28,18 @@ jobs:
       AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
       AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+
+  iam-uploader-pilot:
+    if: ${{ vars.NF_IAM_PILOT_BUCKET != '' && vars.NF_IAM_PILOT_UPLOADER_ROLE_ARN != '' }}
+    uses: vyracare/vyracare-infra-pipes-angular/.github/workflows/pilot-iam-uploader.yml@d297673171fbc1df63115d956268d811725558bd
+    with:
+      bucket: ${{ vars.NF_IAM_PILOT_BUCKET }}
+      role-arn: ${{ vars.NF_IAM_PILOT_UPLOADER_ROLE_ARN }}
+
+  iam-promoter-pilot:
+    needs: iam-uploader-pilot
+    if: ${{ vars.NF_IAM_PILOT_BUCKET != '' && vars.NF_IAM_PILOT_PROMOTER_ROLE_ARN != '' }}
+    uses: vyracare/vyracare-infra-pipes-angular/.github/workflows/pilot-iam-promoter.yml@d297673171fbc1df63115d956268d811725558bd
+    with:
+      bucket: ${{ vars.NF_IAM_PILOT_BUCKET }}
+      role-arn: ${{ vars.NF_IAM_PILOT_PROMOTER_ROLE_ARN }}

@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   dual-build:
-    uses: vyracare/vyracare-infra-pipes-angular/.github/workflows/ci-angular.yml@26aa9922f2443abbad370bfb91a223644ac5d683
+    uses: vyracare/vyracare-infra-pipes-angular/.github/workflows/ci-angular.yml@d54cdf8d2142910647e6e9d9737db27ca51deaae
     with:
       branch-name: experiment/native-federation-dashboard
       project: vyracare-app-dashboard-mfe

@@ -1,4 +1,4 @@
-﻿name: Piloto CI pacote duplo
+name: Piloto CI pacote duplo
 
 on:
   push:
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   dual-build:
-    uses: vyracare/vyracare-infra-pipes-angular/.github/workflows/ci-angular.yml@experiment/native-federation-output
+    uses: vyracare/vyracare-infra-pipes-angular/.github/workflows/ci-angular.yml@df42816a423f1fe8c1dabb61e1a91c9ecee622de
     with:
       branch-name: experiment/native-federation-dashboard
       project: vyracare-app-dashboard-mfe

@@ -12,11 +12,12 @@ permissions:
 
 jobs:
   dual-build:
-    uses: vyracare/vyracare-infra-pipes-angular/.github/workflows/ci-angular.yml@f8a7e897611f482c463e035bea95ec3bc1e5d730
+    uses: vyracare/vyracare-infra-pipes-angular/.github/workflows/ci-angular.yml@7288aa5b377d4e8862a9a3629c89f9a275deeee8
     with:
       branch-name: experiment/native-federation-dashboard
       project: vyracare-app-dashboard-mfe
       dual-federation: true
+      oidc-pilot: true
       codeartifact-domain: vyracare-design-system
       codeartifact-repo: vyracare-design-system
       codeartifact-domain-owner: '510253726006'

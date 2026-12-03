@@ -1,0 +1,27 @@
+﻿name: Piloto CI pacote duplo
+
+on:
+  push:
+    branches:
+      - experiment/native-federation-dashboard
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  dual-build:
+    uses: vyracare/vyracare-infra-pipes-angular/.github/workflows/ci-angular.yml@experiment/native-federation-output
+    with:
+      branch-name: experiment/native-federation-dashboard
+      project: vyracare-app-dashboard-mfe
+      dual-federation: true
+      codeartifact-domain: vyracare-design-system
+      codeartifact-repo: vyracare-design-system
+      codeartifact-domain-owner: '510253726006'
+      aws-region: us-east-1
+    secrets:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}

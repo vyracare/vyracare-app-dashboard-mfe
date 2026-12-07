@@ -8,11 +8,12 @@ on:
 
 permissions:
   contents: read
+  actions: read
   id-token: write
 
 jobs:
   dual-build:
-    uses: vyracare/vyracare-infra-pipes-angular/.github/workflows/ci-angular.yml@8267a840dbf7959c6d2671a264b4aa586d05470c
+    uses: vyracare/vyracare-infra-pipes-angular/.github/workflows/ci-angular.yml@d8bd27de170a9104b809420d8a974c7d728b2502
     with:
       branch-name: experiment/native-federation-dashboard
       project: vyracare-app-dashboard-mfe
@@ -43,3 +44,21 @@ jobs:
     with:
       bucket: ${{ vars.NF_IAM_PILOT_BUCKET }}
       role-arn: ${{ vars.NF_IAM_PILOT_PROMOTER_ROLE_ARN }}
+
+  release-upload-pilot:
+    needs: dual-build
+    if: ${{ vars.NF_RELEASE_PILOT_BUCKET != '' && vars.NF_RELEASE_PILOT_UPLOAD_ROLE_ARN != '' && vars.NF_RELEASE_PILOT_DISTRIBUTION != '' }}
+    uses: vyracare/vyracare-infra-pipes-angular/.github/workflows/pilot-release-upload.yml@d8bd27de170a9104b809420d8a974c7d728b2502
+    with:
+      bucket: ${{ vars.NF_RELEASE_PILOT_BUCKET }}
+      role-arn: ${{ vars.NF_RELEASE_PILOT_UPLOAD_ROLE_ARN }}
+      distribution-id: ${{ vars.NF_RELEASE_PILOT_DISTRIBUTION }}
+
+  release-promote-pilot:
+    needs: release-upload-pilot
+    if: ${{ vars.NF_RELEASE_PILOT_BUCKET != '' && vars.NF_RELEASE_PILOT_PROMOTE_ROLE_ARN != '' && vars.NF_RELEASE_PILOT_DISTRIBUTION != '' }}
+    uses: vyracare/vyracare-infra-pipes-angular/.github/workflows/pilot-release-promote.yml@d8bd27de170a9104b809420d8a974c7d728b2502
+    with:
+      bucket: ${{ vars.NF_RELEASE_PILOT_BUCKET }}
+      role-arn: ${{ vars.NF_RELEASE_PILOT_PROMOTE_ROLE_ARN }}
+      distribution-id: ${{ vars.NF_RELEASE_PILOT_DISTRIBUTION }}

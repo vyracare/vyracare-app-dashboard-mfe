@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   dual-build:
-    uses: vyracare/vyracare-infra-pipes-angular/.github/workflows/ci-angular.yml@d8bd27de170a9104b809420d8a974c7d728b2502
+    uses: vyracare/vyracare-infra-pipes-angular/.github/workflows/ci-angular.yml@bbaa7149473d4f48210d213950daea282848ca42
     with:
       branch-name: experiment/native-federation-dashboard
       project: vyracare-app-dashboard-mfe
@@ -48,7 +48,7 @@ jobs:
   release-upload-pilot:
     needs: dual-build
     if: ${{ vars.NF_RELEASE_PILOT_BUCKET != '' && vars.NF_RELEASE_PILOT_UPLOAD_ROLE_ARN != '' && vars.NF_RELEASE_PILOT_DISTRIBUTION != '' }}
-    uses: vyracare/vyracare-infra-pipes-angular/.github/workflows/pilot-release-upload.yml@d8bd27de170a9104b809420d8a974c7d728b2502
+    uses: vyracare/vyracare-infra-pipes-angular/.github/workflows/pilot-release-upload.yml@bbaa7149473d4f48210d213950daea282848ca42
     with:
       bucket: ${{ vars.NF_RELEASE_PILOT_BUCKET }}
       role-arn: ${{ vars.NF_RELEASE_PILOT_UPLOAD_ROLE_ARN }}
@@ -57,8 +57,21 @@ jobs:
   release-promote-pilot:
     needs: release-upload-pilot
     if: ${{ vars.NF_RELEASE_PILOT_BUCKET != '' && vars.NF_RELEASE_PILOT_PROMOTE_ROLE_ARN != '' && vars.NF_RELEASE_PILOT_DISTRIBUTION != '' }}
-    uses: vyracare/vyracare-infra-pipes-angular/.github/workflows/pilot-release-promote.yml@d8bd27de170a9104b809420d8a974c7d728b2502
+    uses: vyracare/vyracare-infra-pipes-angular/.github/workflows/pilot-release-promote.yml@bbaa7149473d4f48210d213950daea282848ca42
     with:
       bucket: ${{ vars.NF_RELEASE_PILOT_BUCKET }}
       role-arn: ${{ vars.NF_RELEASE_PILOT_PROMOTE_ROLE_ARN }}
       distribution-id: ${{ vars.NF_RELEASE_PILOT_DISTRIBUTION }}
+      expected: ${{ vars.NF_RELEASE_PILOT_EXPECTED || 'create' }}
+
+  release-rollback-pilot:
+    needs: release-promote-pilot
+    if: ${{ vars.NF_RELEASE_PILOT_OLD_RUN != '' && vars.NF_RELEASE_PILOT_OLD_COMMIT != '' }}
+    uses: vyracare/vyracare-infra-pipes-angular/.github/workflows/pilot-release-promote.yml@bbaa7149473d4f48210d213950daea282848ca42
+    with:
+      bucket: ${{ vars.NF_RELEASE_PILOT_BUCKET }}
+      role-arn: ${{ vars.NF_RELEASE_PILOT_PROMOTE_ROLE_ARN }}
+      distribution-id: ${{ vars.NF_RELEASE_PILOT_DISTRIBUTION }}
+      expected: ${{ needs.release-promote-pilot.outputs.etag }}
+      artifact-run-id: ${{ vars.NF_RELEASE_PILOT_OLD_RUN }}
+      artifact-commit: ${{ vars.NF_RELEASE_PILOT_OLD_COMMIT }}

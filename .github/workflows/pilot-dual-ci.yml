@@ -75,3 +75,12 @@ jobs:
       expected: ${{ needs.release-promote-pilot.outputs.etag }}
       artifact-run-id: ${{ vars.NF_RELEASE_PILOT_OLD_RUN }}
       artifact-commit: ${{ vars.NF_RELEASE_PILOT_OLD_COMMIT }}
+
+  retention-maintenance-pilot:
+    if: ${{ vars.NF_RETENTION_PILOT_BUCKET != '' && vars.NF_RETENTION_PILOT_ROLE_ARN != '' && vars.NF_RETENTION_PILOT_RELEASE_VERSION != '' && vars.NF_RETENTION_PILOT_POINTER_VERSION != '' }}
+    uses: vyracare/vyracare-infra-pipes-angular/.github/workflows/pilot-retention-maintenance.yml@69d24dab97260f45583be4d99766e6628ea31cf3
+    with:
+      bucket: ${{ vars.NF_RETENTION_PILOT_BUCKET }}
+      role-arn: ${{ vars.NF_RETENTION_PILOT_ROLE_ARN }}
+      release-version-id: ${{ vars.NF_RETENTION_PILOT_RELEASE_VERSION }}
+      pointer-version-id: ${{ vars.NF_RETENTION_PILOT_POINTER_VERSION }}

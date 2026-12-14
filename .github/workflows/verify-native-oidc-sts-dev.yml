@@ -1,0 +1,15 @@
+name: Verify restricted native OIDC STS in dev
+on:
+  push:
+    branches: [develop]
+    paths:
+      - '.github/workflows/verify-native-oidc-sts-dev.yml'
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  verify:
+    uses: vyracare/vyracare-infra-pipes-angular/.github/workflows/verify-native-oidc-dev.yml@a8d8376edfe61d2b5a49c070cc749549dd5f1c1a
+    with:
+      workflow-sha: a8d8376edfe61d2b5a49c070cc749549dd5f1c1a
+      pilot-role-arn: arn:aws:iam::510253726006:role/vyracare-nf-oidc-pilot-b3c7978358f6

@@ -1,0 +1,15 @@
+name: Verify native delivery OIDC in dev
+on:
+  push:
+    branches: [develop]
+    paths:
+      - '.github/workflows/verify-native-oidc-dev.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  verify:
+    uses: vyracare/vyracare-infra-pipes-angular/.github/workflows/verify-native-oidc-dev.yml@17db0fefda9f095c99a7cfb212215473015954b4
+    with:
+      workflow-sha: 17db0fefda9f095c99a7cfb212215473015954b4

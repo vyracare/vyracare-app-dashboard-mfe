@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { DashboardService } from './dashboard.service';
 import { environment } from '../../environments/environments';
@@ -10,7 +10,7 @@ describe('DashboardService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [DashboardService, provideHttpClient(), provideHttpClientTesting()]
+      providers: [DashboardService, provideHttpClient(withXhr()), provideHttpClientTesting()]
     });
     service = TestBed.inject(DashboardService);
     http = TestBed.inject(HttpTestingController);
@@ -48,6 +48,25 @@ describe('DashboardService', () => {
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toBe(payload);
     request.flush({});
+  });
+
+  it('should search employees and proceedings for autocomplete', () => {
+    service.searchEmployees(' ana ').subscribe();
+    const employeeRequest = http.expectOne(request =>
+      request.url === `${environment.authenticationApiUrl}/employees`
+      && request.params.get('search') === 'ana'
+      && request.params.get('limit') === '20');
+    expect(employeeRequest.request.method).toBe('GET');
+    employeeRequest.flush([]);
+
+    service.searchProceedings(' bot ').subscribe();
+    const proceedingRequest = http.expectOne(request =>
+      request.url === environment.proceedingsApiUrl
+      && request.params.get('search') === 'bot'
+      && request.params.get('activeOnly') === 'true'
+      && request.params.get('limit') === '20');
+    expect(proceedingRequest.request.method).toBe('GET');
+    proceedingRequest.flush([]);
   });
 
   it('should request and acknowledge due notifications', () => {

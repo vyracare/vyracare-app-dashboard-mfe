@@ -1,0 +1,22 @@
+name: Observe Native Federation deployment OIDC
+on:
+  push:
+    branches:
+      - develop
+      - 'release/v*'
+      - main
+    paths:
+      - '.github/workflows/observe-native-deployment-oidc.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  verify:
+    uses: vyracare/vyracare-infra-pipes-angular/.github/workflows/verify-native-oidc-environments.yml@2798595c31b846d97b33f7d9ea1df831afe278b5
+    with:
+      environment: ${{ github.ref == 'refs/heads/develop' && 'dev' || startsWith(github.ref, 'refs/heads/release/v') && 'hml' || 'production' }}
+      workflow-sha: 2798595c31b846d97b33f7d9ea1df831afe278b5
+

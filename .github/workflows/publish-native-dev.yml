@@ -54,21 +54,33 @@ jobs:
       - name: Validate, package, and record artifact provenance
         run: |
           set -euo pipefail
-          legacy_dir="dist/vyracare-app-dashboard-mfe"
-          native_dir="dist/native-dashboard"
+          legacy_root="dist/vyracare-app-dashboard-mfe"
+          native_root="dist/native-dashboard"
           package_dir="$RUNNER_TEMP/native-release-package"
 
+          mapfile -t legacy_entries < <(find "$legacy_root" -maxdepth 5 -type f -name remoteEntry.js -print)
+          if (( ${#legacy_entries[@]} != 1 )); then
+            echo "Expected one legacy remoteEntry.js; found ${#legacy_entries[@]}." >&2
+            find "$legacy_root" -maxdepth 5 -type f -print >&2
+            exit 1
+          fi
+          legacy_dir="$(dirname "${legacy_entries[0]}")"
           test -s "$legacy_dir/index.html"
-          test -s "$legacy_dir/remoteEntry.js"
+
+          mapfile -t native_entries < <(find "$native_root" -maxdepth 5 -type f -name remoteEntry.json -print)
+          if (( ${#native_entries[@]} != 1 )); then
+            echo "Expected one Native remoteEntry.json; found ${#native_entries[@]}." >&2
+            find "$native_root" -maxdepth 5 -type f -print >&2
+            exit 1
+          fi
+          native_dir="$(dirname "${native_entries[0]}")"
           test -s "$native_dir/index.html"
-          test -s "$native_dir/remoteEntry.json"
           test -s "$native_dir/importmap.json"
 
           rm -rf "$package_dir"
           mkdir -p "$package_dir/native"
           cp -a "$legacy_dir/." "$package_dir/"
           cp -a "$native_dir/." "$package_dir/native/"
-
           node - "$package_dir" "$GITHUB_SHA" <<'NODE'
           const fs = require('node:fs');
           const path = require('node:path');

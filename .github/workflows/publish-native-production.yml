@@ -1,0 +1,18 @@
+name: Native Dashboard Production Publisher (blocked)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  production-blocked:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Require verified HML promotion evidence
+        run: |
+          echo "::error title=Native production publisher blocked::Production is disabled until the exact source SHA and immutable artifact digest have a successful HML run and authenticated smoke result."
+          exit 1

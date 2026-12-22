@@ -47,27 +47,60 @@ jobs:
       - name: Authenticate to the Design System package repository
         run: aws codeartifact login --tool npm --domain vyracare-design-system --domain-owner 510253726006 --repository vyracare-design-system --region us-east-1
       - run: npm ci --legacy-peer-deps
-      - run: npm run build:native:dev
-      - name: Validate and package the Native remote output
+      - name: Build the legacy Webpack remote
+        run: npx ng run vyracare-app-dashboard-mfe:build-webpack:dev
+      - name: Build the Native Federation remote
+        run: npm run build:native:dev
+      - name: Validate, package, and record artifact provenance
         run: |
           set -euo pipefail
-          mapfile -t indexes < <(find dist/native-dashboard -maxdepth 4 -type f -name index.html -print)
-          if (( ${#indexes[@]} != 1 )); then
-            echo "Expected one Native index.html; found ${#indexes[@]}." >&2
-            find dist/native-dashboard -maxdepth 4 -type f -print >&2
-            exit 1
-          fi
-          bundle_dir="$(dirname "${indexes[0]}")"
-          if [[ ! -s "$bundle_dir/native/remoteEntry.json" && ! -s "$bundle_dir/remoteEntry.json" ]]; then
-            echo "Native remoteEntry.json was not found next to the index or in its native directory." >&2
-            find dist/native-dashboard -maxdepth 4 -type f -print >&2
-            exit 1
-          fi
-          echo "NATIVE_BUNDLE_DIR=$bundle_dir" >> "$GITHUB_ENV"
+          legacy_dir="dist/vyracare-app-dashboard-mfe"
+          native_dir="dist/native-dashboard"
+          package_dir="$RUNNER_TEMP/native-release-package"
+
+          test -s "$legacy_dir/index.html"
+          test -s "$legacy_dir/remoteEntry.js"
+          test -s "$native_dir/index.html"
+          test -s "$native_dir/remoteEntry.json"
+          test -s "$native_dir/importmap.json"
+
+          rm -rf "$package_dir"
+          mkdir -p "$package_dir/native"
+          cp -a "$legacy_dir/." "$package_dir/"
+          cp -a "$native_dir/." "$package_dir/native/"
+
+          node - "$package_dir" "$GITHUB_SHA" <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const crypto = require('node:crypto');
+          const [root, commit] = process.argv.slice(2);
+          if (!/^[a-f0-9]{40}$/.test(commit || '')) throw new Error('Invalid source commit');
+          const sha256 = {};
+          function walk(directory, relative = '') {
+            for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+              const name = path.posix.join(relative, entry.name);
+              const full = path.join(root, ...name.split('/'));
+              if (entry.isSymbolicLink()) throw new Error(`Symlink rejected: ${name}`);
+              if (entry.isDirectory()) walk(full, name);
+              else if (entry.isFile()) {
+                sha256[name] = crypto.createHash('sha256').update(fs.readFileSync(full)).digest('hex');
+              } else throw new Error(`Unsupported package entry: ${name}`);
+            }
+          }
+          walk(root);
+          fs.writeFileSync(
+            path.join(root, 'artifact-provenance.json'),
+            `${JSON.stringify({ commit, environment: 'dev', sha256 }, null, 2)}\n`,
+            { flag: 'wx' }
+          );
+          console.log(`Packaged ${Object.keys(sha256).length} files for ${commit}`);
+          NODE
+
+          echo "NATIVE_RELEASE_PACKAGE=$package_dir" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: angular-dist
-          path: ${{ env.NATIVE_BUNDLE_DIR }}
+          path: ${{ runner.temp }}/native-release-package
           if-no-files-found: error
           retention-days: 7
 

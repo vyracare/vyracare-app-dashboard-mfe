@@ -51,10 +51,18 @@ jobs:
       - name: Validate and package the Native remote output
         run: |
           set -euo pipefail
-          mapfile -t manifests < <(find dist/native-dashboard -type f -path '*/native/remoteEntry.json' -print)
-          test "${#manifests[@]}" -eq 1
-          bundle_dir="$(dirname "$(dirname "${manifests[0]}")")"
-          test -s "$bundle_dir/index.html"
+          mapfile -t indexes < <(find dist/native-dashboard -maxdepth 4 -type f -name index.html -print)
+          if (( ${#indexes[@]} != 1 )); then
+            echo "Expected one Native index.html; found ${#indexes[@]}." >&2
+            find dist/native-dashboard -maxdepth 4 -type f -print >&2
+            exit 1
+          fi
+          bundle_dir="$(dirname "${indexes[0]}")"
+          if [[ ! -s "$bundle_dir/native/remoteEntry.json" && ! -s "$bundle_dir/remoteEntry.json" ]]; then
+            echo "Native remoteEntry.json was not found next to the index or in its native directory." >&2
+            find dist/native-dashboard -maxdepth 4 -type f -print >&2
+            exit 1
+          fi
           echo "NATIVE_BUNDLE_DIR=$bundle_dir" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

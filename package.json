@@ -14,8 +14,11 @@
     "test:ng": "ng test",
     "serve:ssr:vyracare-app-dashboard-mfe": "node dist/vyracare-app-dashboard-mfe/server/server.mjs",
     "run:all": "node node_modules/@angular-architects/module-federation/src/server/mf-dev-server.js",
-    "build:native": "ng run vyracare-app-dashboard-mfe:build-native",
-    "build:native:dev": "ng run vyracare-app-dashboard-mfe:build-native:dev"
+    "build:native": "ng run vyracare-app-dashboard-mfe:build",
+    "build:native:dev": "ng run vyracare-app-dashboard-mfe:build:dev",
+    "start:native": "ng serve",
+    "start:webpack": "ng run vyracare-app-dashboard-mfe:serve-webpack",
+    "build:webpack": "ng run vyracare-app-dashboard-mfe:build-webpack"
   },
   "prettier": {
     "printWidth": 100,
@@ -40,7 +43,7 @@
     "@angular/platform-server": "22.3.4",
     "@angular/router": "22.3.4",
     "@angular/ssr": "22.3.2",
-    "@vyracare/design-system": "^2.0.1",
+    "@vyracare/design-system": "^2.2.1",
     "bootstrap-icons": "^1.11.3",
     "express": "^5.1.0",
     "rxjs": "~7.8.0",
